@@ -68,6 +68,8 @@ class Controller:
         """Popola il dropdown con le stazioni presenti nel grafo."""
         self._view.dd_stazione.options.clear()
 
+        if self._model.G is None:
+            self._view.show_alert("Attenzione!!! Grafico inesistente")
         nodes = self._model.get_nodes()
         if nodes is not None:
             for s in nodes:

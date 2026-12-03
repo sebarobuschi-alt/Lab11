@@ -5,7 +5,8 @@ from database.dao import DAO
 class Model:
     def __init__(self):
         self.G = nx.Graph()
-
+        self._lista_stazioni = []
+        self._diz_stazioni = {}
     def build_graph(self, year: int):
         """
         Costruisce il grafo (self.G) delle stazioni considerando solo le tratte
@@ -13,30 +14,42 @@ class Model:
         Quindi il grafo avrà solo i nodi che appartengono almeno ad una tratta, non tutti quelli disponibili.
         :param year: anno limite fino al quale selezionare le tratte da includere.
         """
-        # TODO
+        self.G.clear()
+        if len(self._lista_stazioni) != 0:
+            pass
+        else:
+            for r in DAO.read_all_stazioni():
+                self._lista_stazioni.append(r)
+                self._diz_stazioni[r.id] = r
+
+        #self.G.add_nodes_from(self._lista_stazioni)
+        for e in DAO.read_tratte(year):
+            u = self._diz_stazioni[e["id_stazione1"]]
+            v = self._diz_stazioni[e["id_stazione2"]]
+            self.G.add_edge(u, v, p=e["p"])
+        return self.G
 
     def get_nodes(self):
         """
         Restituisce la lista delle stazioni presenti nel grafo.
         :return: lista delle stazioni presenti nel grafo.
         """
-        # TODO
-
+        return list(self.G.nodes())
     def get_num_neighbors(self, node):
         """
         Restituisce il grado (numero di vicini diretti) del nodo stazione.
         :param node: una stazione (cioè un nodo del grafo)
         :return: numero di vicini diretti del nodo indicato
         """
-        # TODO
+
+        return self.G.degree[node]
 
     def get_num_connected_components(self):
         """
         Restituisce il numero di componenti connesse del grafo.
         :return: numero di componenti connesse
         """
-        # TODO
-
+        return nx.number_connected_components(self.G)
     def get_reachable(self, start):
         """
         Deve eseguire almeno 2 delle 3 tecniche indicate nella traccia:
@@ -54,4 +67,7 @@ class Model:
         return a
         """
 
-        # TODO
+        albero = nx.dfs_tree(self.G,start)
+        lista_nodi = list(albero)
+        lista_nodi.remove(start)
+        return lista_nodi
