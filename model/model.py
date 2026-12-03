@@ -34,7 +34,7 @@ class Model:
         Restituisce la lista delle stazioni presenti nel grafo.
         :return: lista delle stazioni presenti nel grafo.
         """
-        return list(self.G.nodes())
+        return sorted(list(self.G.nodes()),key = lambda s:s.id)
     def get_num_neighbors(self, node):
         """
         Restituisce il grado (numero di vicini diretti) del nodo stazione.
@@ -67,7 +67,19 @@ class Model:
         return a
         """
 
-        albero = nx.dfs_tree(self.G,start)
-        lista_nodi = list(albero)
+        #albero = nx.dfs_tree(self.G,start)
+        #a = list(albero)
+        #a.remove(start)
+        lista_nodi = []
+        visitati = set()
+        def ricorsione(nodo_sorgente):
+            visitati.add(nodo_sorgente)
+            lista_nodi.append(nodo_sorgente)
+            for vicino in nx.neighbors(self.G,nodo_sorgente):
+                if vicino not in visitati:
+                    ricorsione(vicino)
+
+        ricorsione(start)
         lista_nodi.remove(start)
-        return lista_nodi
+        b = lista_nodi
+        return b
